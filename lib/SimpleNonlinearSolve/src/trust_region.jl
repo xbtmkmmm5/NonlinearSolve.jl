@@ -63,6 +63,17 @@ scalar and static array problems.
     curvature_scaling = Val(false)
 end
 
+function SimpleTrustRegion(
+        autodiff, max_trust_radius, initial_trust_radius, step_threshold, shrink_threshold,
+        expand_threshold, shrink_factor, expand_factor, max_shrink_times::Int, nlsolve_update_rule
+    )
+    return SimpleTrustRegion(
+        autodiff, max_trust_radius, initial_trust_radius, step_threshold, shrink_threshold,
+        expand_threshold, shrink_factor, expand_factor, max_shrink_times, nlsolve_update_rule,
+        Val(false)
+    )
+end
+
 function SciMLBase.__solve(
         prob::Union{ImmutableNonlinearProblem, NonlinearLeastSquaresProblem},
         alg::SimpleTrustRegion, args...;

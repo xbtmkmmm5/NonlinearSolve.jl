@@ -1,6 +1,31 @@
 using LinearAlgebra: dot, norm
 using SimpleNonlinearSolve, SciMLBase, StaticArrays, Test
 
+@testset "Positional SimpleTrustRegion constructor" begin
+    prob = NonlinearProblem(zeros(2)) do x, p
+        return [2 * x[1] - 2, x[2] - 2]
+    end
+    radius = 1.6
+    expected_step = (radius / sqrt(5.0)) .* [2.0, 1.0]
+
+    for rule in (Val(false), Val(true))
+        positional = SimpleTrustRegion(
+            nothing, 0.0, radius, 0.0001, nothing, nothing, nothing, 2.0, 32, rule
+        )
+        keyword = SimpleTrustRegion(; initial_trust_radius = radius, nlsolve_update_rule = rule)
+        @test positional === keyword
+
+        step = solve(prob, positional; maxiters = 1, abstol = 0, reltol = 0)
+        keyword_step = solve(prob, keyword; maxiters = 1, abstol = 0, reltol = 0)
+        @test step.u ≈ keyword_step.u
+        @test step.u ≈ expected_step
+
+        sol = solve(prob, positional; abstol = 1.0e-12, reltol = 0)
+        @test SciMLBase.successful_retcode(sol)
+        @test sol.u ≈ [1.0, 2.0]
+    end
+end
+
 @testset "Scale-safe curvature-corrected dogleg" begin
     for rule in (Val(false), Val(true))
         for (T, exponent) in ((Float32, -32), (Float64, -300))
